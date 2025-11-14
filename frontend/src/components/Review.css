@@ -1,0 +1,251 @@
+/* ===== Review Section Container ===== */
+.review-section {
+  padding: 25px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: "Poppins", sans-serif;
+}
+
+.review-section h3 {
+  margin-bottom: 20px;
+  font-size: 1.6rem;
+  color: #222;
+  font-weight: 600;
+}
+
+/* ===== Average Rating Display (if added later) ===== */
+.average-rating {
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #ff9800;
+}
+
+/* ===== Review Form ===== */
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.star {
+  color: #ccc;
+  transition: color 0.2s;
+}
+
+.star.selected {
+  color: #ff9800;
+}
+
+.review-form textarea {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+  resize: vertical;
+  min-height: 80px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.review-form textarea:focus {
+  outline: none;
+  border-color: #4caf50;
+}
+
+.review-btn {
+  align-self: flex-start;
+  padding: 10px 20px;
+  background-color: #4caf50;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.review-btn:hover {
+  background-color: #45a049;
+}
+
+/* ===== Review List ===== */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-card {
+  padding: 16px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background-color: #fafafa;
+  transition: box-shadow 0.3s;
+}
+
+.review-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Review Header ===== */
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.review-user {
+  font-weight: 600;
+  color: #222;
+  font-size: 1rem;
+}
+
+.review-stars {
+  display: flex;
+  gap: 3px;
+}
+
+.review-stars .star.selected {
+  color: #ff9800;
+}
+
+/* ===== Review Text ===== */
+.review-text {
+  font-size: 0.95rem;
+  color: #444;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.review-date {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 5px;
+}
+
+/* ===== Review Actions (Edit/Delete) ===== */
+.review-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn,
+.delete-btn,
+.save-btn,
+.cancel-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.edit-btn {
+  background-color: #1976d2;
+  color: white;
+}
+
+.edit-btn:hover {
+  background-color: #0d63b5;
+}
+
+.delete-btn {
+  background-color: #e53935;
+  color: white;
+}
+
+.delete-btn:hover {
+  background-color: #c62828;
+}
+
+.save-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.save-btn:hover {
+  background-color: #43a047;
+}
+
+.cancel-btn {
+  background-color: #9e9e9e;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: #757575;
+}
+
+/* ===== Edit Form (when editing a review) ===== */
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.edit-form textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 70px;
+  font-family: inherit;
+}
+
+.edit-form .rating-stars {
+  justify-content: flex-start;
+}
+
+/* ===== No Reviews Text ===== */
+.no-reviews {
+  text-align: center;
+  color: #777;
+  font-style: italic;
+  margin-top: 15px;
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 768px) {
+  .review-card {
+    padding: 12px;
+  }
+
+  .review-user {
+    font-size: 0.95rem;
+  }
+
+  .review-btn,
+  .edit-btn,
+  .delete-btn,
+  .save-btn,
+  .cancel-btn {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+  }
+
+  .rating-stars {
+    justify-content: center;
+  }
+
+  .review-form {
+    align-items: center;
+  }
+
+  .review-form textarea {
+    width: 100%;
+  }
+}

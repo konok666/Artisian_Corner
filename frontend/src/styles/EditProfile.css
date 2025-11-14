@@ -1,0 +1,101 @@
+.edit-profile-container {
+  max-width: 500px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  font-family: "Poppins", sans-serif;
+  position: relative;
+}
+
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: transparent;
+  border: none;
+  color: #007bff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.edit-profile-card h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.profile-preview {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.profile-preview img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #eee;
+}
+
+.upload-btn {
+  display: inline-block;
+  margin-top: 10px;
+  background: #007bff;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.upload-btn input {
+  display: none;
+}
+
+.edit-profile-form label {
+  display: block;
+  margin-top: 10px;
+  font-weight: 500;
+}
+
+.edit-profile-form input {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.edit-profile-form input:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+/* Red border for invalid fields */
+input.error {
+  border-color: red;
+}
+
+/* Error text under input */
+.error-text {
+  color: red;
+  font-size: 13px;
+  margin: 4px 0 0 2px;
+}
+
+.save-btn {
+  margin-top: 20px;
+  width: 100%;
+  padding: 10px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.save-btn:hover {
+  background: #0056b3;
+}
