@@ -29,11 +29,15 @@ function Login() {
 
     alert("✅ Login successful!");
 
-    // Redirect based on role
+    // FIXED ROLE CHECK
     const users = JSON.parse(localStorage.getItem("users")) || [];
     const foundUser = users.find((u) => u.email === email);
-    if (foundUser?.role === "vendor") navigate("/vendor-dashboard");
-    else navigate("/");
+
+    if (foundUser && foundUser.role.toLowerCase() === "vendor") {
+      navigate("/vendor-dashboard");
+    } else {
+      navigate("/");
+    }
   };
 
   return (

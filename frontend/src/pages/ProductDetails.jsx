@@ -3,20 +3,22 @@ import { useParams, useNavigate } from "react-router-dom";
 import { StoreContext } from "../context/StoreContext";
 import { useAuth } from "../context/AuthContext";
 import { ToastContainer, toast } from "react-toastify";
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaHeart } from "react-icons/fa";
 import "react-toastify/dist/ReactToastify.css";
 import Review from "../components/Review";
 import "../styles/ProductDetails.css";
 
 function ProductDetails() {
   const { id } = useParams();
-  const { addToCart } = useContext(StoreContext);
+  const { addToCart, wishlist, addToWishlist, removeFromWishlist } =
+    useContext(StoreContext);
   const { user } = useAuth();
   const navigate = useNavigate();
   const [averageRating, setAverageRating] = useState(null);
   const [totalReviews, setTotalReviews] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
+  // static products
   const products = [
     {
       id: 1,
@@ -75,9 +77,7 @@ function ProductDetails() {
   }, [id]);
 
   useEffect(() => {
-    const handleReviewChange = () => {
-      calculateAverageRating();
-    };
+    const handleReviewChange = () => calculateAverageRating();
     window.addEventListener("reviewsUpdated", handleReviewChange);
     return () => window.removeEventListener("reviewsUpdated", handleReviewChange);
   }, []);
@@ -87,7 +87,6 @@ function ProductDetails() {
       toast.warning("Please login first to add items to your cart!", {
         position: "top-center",
         autoClose: 2500,
-        hideProgressBar: true,
         theme: "colored",
       });
       setTimeout(() => navigate("/login"), 2500);
@@ -95,44 +94,66 @@ function ProductDetails() {
     }
 
     addToCart(product);
-    toast.success(`${product.name} added to your cart!`, {
+    toast.success(`${product.name} added to cart!`, {
       position: "top-center",
-      autoClose: 2000,
-      hideProgressBar: true,
+      autoClose: 1800,
       theme: "colored",
     });
   };
 
   const handleBuyNow = () => {
     if (!user) {
-      toast.warning("Please login first to purchase!", {
+      toast.warning("Please login first!", {
         position: "top-center",
         autoClose: 2500,
-        hideProgressBar: true,
         theme: "colored",
       });
       setTimeout(() => navigate("/login"), 2500);
       return;
     }
-    setShowModal(true); // Show confirmation modal
+    setShowModal(true);
   };
 
   const confirmBuyNow = () => {
     setShowModal(false);
-    navigate("/checkout", { state: { product } });
+    navigate("/checkout", { state: { product, buyNow: true } });
   };
 
-  const cancelBuyNow = () => {
-    setShowModal(false);
+  const cancelBuyNow = () => setShowModal(false);
+
+  // wishlist toggle with toast + small CSS animation (class 'pop' handled in CSS)
+  const toggleWishlist = () => {
+    const exists = wishlist.some((i) => i.id === product.id);
+
+    if (exists) {
+      removeFromWishlist(product.id);
+      toast.info("Removed from wishlist", { position: "top-center", autoClose: 1100 });
+    } else {
+      addToWishlist(product);
+      toast.success("Added to wishlist", { position: "top-center", autoClose: 1100 });
+    }
   };
 
   return (
     <div className="product-review-container">
       <div className="combined-card">
         <div className="product-details-card">
-          {/* Back Button */}
           <button className="back-btn inside" onClick={() => navigate(-1)}>
             ← Back
+          </button>
+
+          {/* Heart icon (same style/behaviour as products list) */}
+          <button
+            className={`wishlist-heart-btn ${
+              wishlist.some((i) => i.id === product.id) ? "active pop" : "pop"
+            }`}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWishlist();
+            }}
+            aria-label="Toggle wishlist"
+          >
+            <FaHeart />
           </button>
 
           <img src={product.image} alt={product.name} />
@@ -147,7 +168,9 @@ function ProductDetails() {
                     <FaStar
                       key={star}
                       size={18}
-                      className={`star ${star <= Math.round(averageRating) ? "selected" : ""}`}
+                      className={`star ${
+                        star <= Math.round(averageRating) ? "selected" : ""
+                      }`}
                     />
                   ))}
                   <span className="rating-text">
@@ -167,6 +190,7 @@ function ProductDetails() {
               <button className="add-to-cart-btn" onClick={handleAddToCart}>
                 Add to Cart
               </button>
+
               <button className="buy-now-btn" onClick={handleBuyNow}>
                 Buy Now
               </button>
@@ -177,11 +201,12 @@ function ProductDetails() {
         <Review productId={product.id} />
       </div>
 
-      {/* Confirmation Modal */}
       {showModal && (
-        <div className="modal-overlay">
-          <div className="modal-box">
-            <p>Are you sure you want to buy <strong>{product.name}</strong>?</p>
+        <div className="modal-overlay fade-in">
+          <div className="modal-box pop-in">
+            <p>
+              Are you sure you want to buy <strong>{product.name}</strong>?
+            </p>
             <div className="modal-buttons">
               <button className="confirm-btn" onClick={confirmBuyNow}>
                 Yes

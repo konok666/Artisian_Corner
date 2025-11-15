@@ -1,66 +1,121 @@
-import React, { createContext, useState, useEffect } from "react";
+// StoreContext.js
+import React, { createContext, useEffect, useState } from "react";
 
 export const StoreContext = createContext();
 
 export const StoreProvider = ({ children }) => {
+  /* ------------------------------------
+     CART (Global + Persistent)
+  ------------------------------------ */
   const [cartItems, setCartItems] = useState(() => {
-    // Load saved cart items from localStorage on initial render
-    const savedCart = localStorage.getItem("cartItems");
-    return savedCart ? JSON.parse(savedCart) : [];
+    try {
+      const saved = localStorage.getItem("cartItems");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
 
-  // Persist cartItems to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem("cartItems", JSON.stringify(cartItems));
+    try {
+      localStorage.setItem("cartItems", JSON.stringify(cartItems));
+    } catch (err) {
+      console.error("Failed to save cart:", err);
+    }
   }, [cartItems]);
 
+  // Add item to cart
   const addToCart = (product) => {
-    setCartItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item.id === product.id);
-      if (existingItem) {
-        return prevItems.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
+    setCartItems((prev) => {
+      const exists = prev.find((p) => p.id === product.id);
+      if (exists) {
+        return prev.map((p) =>
+          p.id === product.id
+            ? { ...p, quantity: (p.quantity || 1) + 1 }
+            : p
         );
-      } else {
-        return [...prevItems, { ...product, quantity: 1 }];
       }
+      return [...prev, { ...product, quantity: 1 }];
     });
   };
 
   const removeFromCart = (id) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== id));
+    setCartItems((prev) => prev.filter((p) => p.id !== id));
   };
 
   const decreaseQuantity = (id) => {
-    setCartItems((prevItems) =>
-      prevItems
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
+    setCartItems((prev) =>
+      prev
+        .map((p) =>
+          p.id === id
+            ? { ...p, quantity: Math.max((p.quantity || 1) - 1, 0) }
+            : p
         )
-        .filter((item) => item.quantity > 0)
+        .filter((p) => (p.quantity || 0) > 0)
     );
   };
 
-  const getTotalPrice = () =>
-    cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  const clearCart = () => setCartItems([]);
+  const removeSingleItem = (id) =>
+    setCartItems((prev) => prev.filter((p) => p.id !== id));
 
-  const clearCart = () => {
-    setCartItems([]);
-    localStorage.removeItem("cartItems"); // Clear localStorage as well
+  const getTotalPrice = () =>
+    cartItems
+      .reduce(
+        (acc, item) => acc + item.price * (item.quantity || 1),
+        0
+      )
+      .toFixed(2);
+
+  /* ------------------------------------
+     WISHLIST (Global + Persistent)
+  ------------------------------------ */
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = localStorage.getItem("wishlist");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+    } catch (err) {
+      console.error("Failed to save wishlist:", err);
+    }
+  }, [wishlist]);
+
+  // Add to wishlist
+  const addToWishlist = (product) => {
+    setWishlist((prev) => {
+      if (prev.some((p) => p.id === product.id)) return prev;
+      return [...prev, product];
+    });
+  };
+
+  // Remove from wishlist
+  const removeFromWishlist = (id) => {
+    setWishlist((prev) => prev.filter((p) => p.id !== id));
   };
 
   return (
     <StoreContext.Provider
       value={{
+        // CART
         cartItems,
         addToCart,
         removeFromCart,
         decreaseQuantity,
-        getTotalPrice,
         clearCart,
-        setCartItems, // Needed to sync Checkout page on refresh
+        removeSingleItem,
+        getTotalPrice,
+
+        // WISHLIST
+        wishlist,
+        addToWishlist,
+        removeFromWishlist,
       }}
     >
       {children}

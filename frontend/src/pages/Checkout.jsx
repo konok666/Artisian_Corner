@@ -1,104 +1,157 @@
-import React, { useContext, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { StoreContext } from "../context/StoreContext";
+import { useAuth } from "../context/AuthContext";
 import "../styles/Checkout.css";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function Checkout() {
-  const { cartItems, setCartItems, clearCart } = useContext(StoreContext);
+  const location = useLocation();
   const navigate = useNavigate();
+  const { cartItems, setCartItems, clearCart, removeSingleItem, getTotalPrice } =
+    useContext(StoreContext);
+  const { user } = useAuth();
 
-  const [shippingInfo, setShippingInfo] = useState({
-    name: "",
-    address: "",
-    city: "",
-    zip: "",
-    phone: "",
+  const stateProduct = location.state?.product || null;
+  const isBuyNow = !!location.state?.buyNow;
+
+  // If Buy Now: use the single product; else use cartItems
+  const [items, setItems] = useState(() => {
+    if (stateProduct) {
+      return [{ ...stateProduct, quantity: stateProduct.quantity || 1 }];
+    }
+    return cartItems.map((c) => ({ ...c, quantity: c.quantity || 1 }));
   });
+
+  // Prefill shipping info from auth user if available
+  const [shippingInfo, setShippingInfo] = useState({
+    name: user?.name || "",
+    address: user?.address || "",
+    city: user?.city || "",
+    zip: user?.zip || "",
+    phone: user?.phone || "",
+  });
+
+  useEffect(() => {
+    // sync if cart changes (e.g., user came from cart)
+    if (!stateProduct) {
+      setItems(cartItems.map((c) => ({ ...c, quantity: c.quantity || 1 })));
+    }
+  }, [cartItems, stateProduct]);
 
   const [errors, setErrors] = useState({});
 
-  // Load cart from localStorage on refresh
-  useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cartItems")) || [];
-    setCartItems(savedCart);
-  }, [setCartItems]);
-
-  const totalAmount = cartItems.reduce(
-    (acc, item) => acc + item.price * (item.quantity || 1),
-    0
-  );
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setShippingInfo({ ...shippingInfo, [name]: value });
-
-    // Remove error when user types
-    if (errors[name]) {
-      setErrors({ ...errors, [name]: "" });
-    }
+  const handleQtyChange = (idx, val) => {
+    setItems((prev) =>
+      prev.map((it, i) => (i === idx ? { ...it, quantity: Math.max(1, val) } : it))
+    );
   };
 
   const validate = () => {
     const newErrors = {};
-    const zipPattern = /^[0-9]{5,10}$/;
-    const phonePattern = /^[0-9]{10,15}$/;
+    const zipPattern = /^[0-9]{3,10}$/;
+    const phonePattern = /^[0-9]{7,15}$/;
 
-    if (!shippingInfo.name) newErrors.name = "Name is required";
-    if (!shippingInfo.address) newErrors.address = "Address is required";
-    if (!shippingInfo.city) newErrors.city = "City is required";
-    if (!shippingInfo.zip) newErrors.zip = "ZIP is required";
-    else if (!zipPattern.test(shippingInfo.zip))
-      newErrors.zip = "ZIP must be 5-10 digits";
-    if (!shippingInfo.phone) newErrors.phone = "Phone is required";
-    else if (!phonePattern.test(shippingInfo.phone))
-      newErrors.phone = "Phone must be 10-15 digits";
+    if (!shippingInfo.name) newErrors.name = "Name required";
+    if (!shippingInfo.address) newErrors.address = "Address required";
+    if (!shippingInfo.city) newErrors.city = "City required";
+    if (!shippingInfo.zip || !zipPattern.test(shippingInfo.zip))
+      newErrors.zip = "ZIP invalid";
+    if (!shippingInfo.phone || !phonePattern.test(shippingInfo.phone))
+      newErrors.phone = "Phone invalid";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleCheckout = () => {
-    if (cartItems.length === 0) {
-      alert("Your cart is empty!");
+  const computeTotal = () =>
+    items.reduce((acc, it) => acc + (it.price || 0) * (it.quantity || 1), 0);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setShippingInfo((s) => ({ ...s, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handlePlaceOrder = () => {
+    if (items.length === 0) {
+      toast.error("No items to checkout");
       return;
     }
-
     if (!validate()) return;
 
-    alert(
-      `Payment of ₹${totalAmount.toFixed(
-        2
-      )} successful!\nThank you, ${shippingInfo.name}`
-    );
-    clearCart();
-    navigate("/");
+    // Create order object
+    const order = {
+      id: Date.now(),
+      items,
+      shippingInfo,
+      total: computeTotal(),
+      date: new Date().toISOString(),
+      byUser: user?.email || "guest",
+    };
+
+    // save order to localStorage (simple persistence)
+    const existing = JSON.parse(localStorage.getItem("orders")) || [];
+    existing.push(order);
+    localStorage.setItem("orders", JSON.stringify(existing));
+
+    // Behavior for Option B:
+    // If this was a Buy Now single-product checkout, remove that product from cart (if present)
+    if (isBuyNow && stateProduct) {
+      removeSingleItem(stateProduct.id);
+    } else {
+      // Full cart checkout → clear cart
+      clearCart();
+    }
+
+    toast.success("Order placed successfully!");
+    // Navigate to a success page or home
+    setTimeout(() => {
+      navigate("/");
+    }, 900);
   };
 
   return (
     <div className="checkout-container">
-      {/* Back button top-left */}
-      <button className="back-top-btn" onClick={() => navigate("/cart")}>
+      <button className="back-top-btn" onClick={() => navigate(-1)}>
         ← Back
       </button>
 
       <h2>Checkout</h2>
 
-      {cartItems.length === 0 ? (
-        <p>Your cart is empty.</p>
+      {items.length === 0 ? (
+        <p>No items to checkout.</p>
       ) : (
         <>
           <div className="checkout-items">
-            {cartItems.map((item, index) => (
+            {items.map((item, index) => (
               <div className="checkout-item" key={index}>
-                <div>
-                  {item.name} × {item.quantity || 1}
+                <div className="checkout-item-left">
+                  <img src={item.image} alt={item.name} />
+                  <div>
+                    <strong>{item.name}</strong>
+                    <div>₹{item.price}</div>
+                  </div>
                 </div>
-                <div>₹{(item.price * (item.quantity || 1)).toFixed(2)}</div>
+
+                <div className="checkout-item-right">
+                  <label>Qty</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={item.quantity}
+                    onChange={(e) => handleQtyChange(index, Number(e.target.value))}
+                  />
+                  <div>
+                    Subtotal: ₹{((item.price || 0) * (item.quantity || 1)).toFixed(2)}
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
-          <h3 className="checkout-total">Total: ₹{totalAmount.toFixed(2)}</h3>
+          <h3 className="checkout-total">Total: ₹{computeTotal().toFixed(2)}</h3>
 
           <div className="shipping-form">
             <h4>Shipping Details</h4>
@@ -106,12 +159,12 @@ function Checkout() {
             <input
               type="text"
               name="name"
-              placeholder="Full Name"
+              placeholder="Full name"
               value={shippingInfo.name}
               onChange={handleInputChange}
               className={errors.name ? "error" : ""}
             />
-            {errors.name && <span className="error-msg">{errors.name}</span>}
+            {errors.name && <div className="error-msg">{errors.name}</div>}
 
             <input
               type="text"
@@ -121,9 +174,7 @@ function Checkout() {
               onChange={handleInputChange}
               className={errors.address ? "error" : ""}
             />
-            {errors.address && (
-              <span className="error-msg">{errors.address}</span>
-            )}
+            {errors.address && <div className="error-msg">{errors.address}</div>}
 
             <div className="city-zip">
               <input
@@ -137,33 +188,35 @@ function Checkout() {
               <input
                 type="text"
                 name="zip"
-                placeholder="ZIP / Area Code"
+                placeholder="ZIP / Area code"
                 value={shippingInfo.zip}
                 onChange={handleInputChange}
                 className={errors.zip ? "error" : ""}
               />
             </div>
-            {errors.city && <span className="error-msg">{errors.city}</span>}
-            {errors.zip && <span className="error-msg">{errors.zip}</span>}
+            {errors.city && <div className="error-msg">{errors.city}</div>}
+            {errors.zip && <div className="error-msg">{errors.zip}</div>}
 
             <input
               type="text"
               name="phone"
-              placeholder="Phone Number"
+              placeholder="Phone"
               value={shippingInfo.phone}
               onChange={handleInputChange}
               className={errors.phone ? "error" : ""}
             />
-            {errors.phone && <span className="error-msg">{errors.phone}</span>}
+            {errors.phone && <div className="error-msg">{errors.phone}</div>}
           </div>
 
           <div className="checkout-buttons">
-            <button className="checkout-btn" onClick={handleCheckout}>
+            <button className="checkout-btn" onClick={handlePlaceOrder}>
               Place Order
             </button>
           </div>
         </>
       )}
+
+      <ToastContainer />
     </div>
   );
 }

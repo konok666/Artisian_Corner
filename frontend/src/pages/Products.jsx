@@ -8,7 +8,9 @@ import "react-toastify/dist/ReactToastify.css";
 import "../styles/Products.css";
 
 function Products() {
-  const { addToCart } = useContext(StoreContext);
+  const { addToCart, wishlist, addToWishlist, removeFromWishlist } =
+    useContext(StoreContext);
+
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -16,7 +18,6 @@ function Products() {
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortOption, setSortOption] = useState("");
-  const [wishlist, setWishlist] = useState([]);
   const [viewMode, setViewMode] = useState("grid");
   const [priceRange, setPriceRange] = useState(1000);
 
@@ -59,7 +60,7 @@ function Products() {
     },
   ];
 
-  // ⭐ Calculate average rating
+  // ⭐ Calculate ratings
   const calculateRatings = () => {
     const storedReviews = JSON.parse(localStorage.getItem("reviews")) || {};
     const avgRatings = {};
@@ -86,18 +87,7 @@ function Products() {
     return () => window.removeEventListener("reviewsUpdated", handleUpdate);
   }, []);
 
-  // ❤️ Wishlist toggle
-  const toggleWishlist = (id) => {
-    let updated = [...wishlist];
-    if (updated.includes(id)) {
-      updated = updated.filter((w) => w !== id);
-    } else {
-      updated.push(id);
-    }
-    setWishlist(updated);
-  };
-
-  // 🔍 FILTER + SORT LOGIC
+  // FILTER + SORT
   const filteredProducts = products
     .filter((item) =>
       item.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -115,12 +105,13 @@ function Products() {
       return 0;
     });
 
-  // 🔢 Pagination Logic
+  // PAGINATION
   const lastIndex = currentPage * itemsPerPage;
   const firstIndex = lastIndex - itemsPerPage;
   const currentProducts = filteredProducts.slice(firstIndex, lastIndex);
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
 
+  // ADD TO CART
   const handleAddToCart = (item) => {
     if (!user) {
       toast.warning("Please login first!", {
@@ -134,12 +125,21 @@ function Products() {
     toast.success(`${item.name} added to your cart!`);
   };
 
+  // WISHLIST TOGGLE (GLOBAL)
+  const handleWishlistToggle = (item) => {
+    if (wishlist.some((w) => w.id === item.id)) {
+      removeFromWishlist(item.id);
+    } else {
+      addToWishlist(item);
+    }
+  };
+
   return (
     <div className="products-page">
       <h2>Our Handmade Collection</h2>
       <p>Explore unique creations made with love and skill.</p>
 
-      {/* 🔍 Filters Section */}
+      {/* Filters */}
       <div className="filter-bar">
         <input
           type="text"
@@ -183,7 +183,7 @@ function Products() {
           />
         </div>
 
-        {/* View Mode */}
+        {/* View Buttons */}
         <div className="view-buttons">
           <FaTh
             className={viewMode === "grid" ? "active" : ""}
@@ -200,12 +200,12 @@ function Products() {
       <div className={`products-grid ${viewMode}`}>
         {currentProducts.map((item) => (
           <div className="product-card" key={item.id}>
-            {/* Wishlist */}
+            {/* ❤️ Wishlist Icon */}
             <FaHeart
               className={`wishlist-icon ${
-                wishlist.includes(item.id) ? "active" : ""
+                wishlist.some((w) => w.id === item.id) ? "active" : ""
               }`}
-              onClick={() => toggleWishlist(item.id)}
+              onClick={() => handleWishlistToggle(item)}
             />
 
             <img
@@ -218,7 +218,7 @@ function Products() {
             <p>{item.description}</p>
             <p className="price">₹{item.price}</p>
 
-            {/* ⭐ Rating Stars */}
+            {/* Rating Stars */}
             {ratings[item.id]?.average ? (
               <div className="rating-display">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -237,12 +237,14 @@ function Products() {
               <p>No Ratings</p>
             )}
 
-            <button onClick={() => handleAddToCart(item)}>Add to Cart</button>
+            <button onClick={() => handleAddToCart(item)}>
+              Add to Cart
+            </button>
           </div>
         ))}
       </div>
 
-      {/* PAGINATION */}
+      {/* Pagination */}
       <div className="pagination">
         {Array.from({ length: totalPages }).map((_, i) => (
           <button

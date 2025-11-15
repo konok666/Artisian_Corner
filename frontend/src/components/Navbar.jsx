@@ -9,7 +9,8 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
-  const { cartItems } = useContext(StoreContext);
+
+  const { cartItems, wishlist } = useContext(StoreContext); // ⭐ Added wishlist
   const { user, logout } = useAuth();
 
   const toggleDropdown = () => setOpen(!open);
@@ -44,6 +45,8 @@ const Navbar = () => {
         {user && user.role === "user" && (
           <>
             <Link to="/checkout" className="nav-link">Checkout</Link>
+
+            {/* Cart Count */}
             <Link to="/cart" className="nav-link">
               <FaShoppingCart /> ({cartItems.length})
             </Link>
@@ -51,31 +54,56 @@ const Navbar = () => {
         )}
 
         {user && user.role === "vendor" && (
-          <Link to="/vendor-dashboard" className="nav-link">Vendor Dashboard</Link>
+          <Link to="/vendor-dashboard" className="nav-link">Dashboard</Link>
         )}
 
+        {/* USER LOGGED IN MENU */}
         {user ? (
           <div className={`user-menu ${open ? "open" : ""}`} ref={dropdownRef}>
             <FaUserCircle className="user-icon" onClick={toggleDropdown} />
+
             {open && (
               <div className="dropdown-menu">
                 <p className="welcome-text">Welcome, {user.name}</p>
 
                 {user.role === "user" && (
                   <>
-                    <Link to="/profile" onClick={() => setOpen(false)}>Profile</Link>
-                    <Link to="/orders" onClick={() => setOpen(false)}>My Orders</Link>
+                    <Link to="/profile" onClick={() => setOpen(false)}>
+                      Profile
+                    </Link>
+
+                    {/* ⭐ Wishlist With Count Like Flipkart */}
+                    <Link
+                      to="/wishlist"
+                      className="wishlist-row"
+                      onClick={() => setOpen(false)}
+                    >
+                      <span>My Wishlist</span>
+                      <span className="wishlist-count-text">
+                        ({wishlist.length})
+                      </span>
+                    </Link>
+
+                    <Link to="/orders" onClick={() => setOpen(false)}>
+                      My Orders
+                    </Link>
                   </>
                 )}
 
                 {user.role === "vendor" && (
                   <>
-                    <Link to="/vendor-profile" onClick={() => setOpen(false)}>Profile</Link>
-                    <Link to="/vendor-orders" onClick={() => setOpen(false)}>Orders</Link>
+                    <Link to="/vendor-profile" onClick={() => setOpen(false)}>
+                      Profile
+                    </Link>
+                    <Link to="/vendor-orders" onClick={() => setOpen(false)}>
+                      Orders
+                    </Link>
                   </>
                 )}
 
-                <button onClick={handleLogout} className="logout-btn">Logout</button>
+                <button onClick={handleLogout} className="logout-btn">
+                  Logout
+                </button>
               </div>
             )}
           </div>

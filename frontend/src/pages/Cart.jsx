@@ -19,21 +19,42 @@ function Cart() {
         <>
           <div className="cart-grid">
             {cartItems.map((item) => (
-              <div className="cart-card" key={item.id}>
+              <div
+                className="cart-card"
+                key={item.id}
+                onClick={() => navigate(`/product/${item.id}`)}
+              >
                 <img src={item.image} alt={item.name} />
                 <div className="cart-info">
                   <h3>{item.name}</h3>
                   <p>₹{item.price}</p>
 
                   <div className="quantity-controls">
-                    <button onClick={() => decreaseQuantity(item.id)}>-</button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        decreaseQuantity(item.id);
+                      }}
+                    >
+                      -
+                    </button>
                     <span>{item.quantity}</span>
-                    <button onClick={() => addToCart(item)}>+</button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(item);
+                      }}
+                    >
+                      +
+                    </button>
                   </div>
 
                   <button
                     className="remove-btn"
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeFromCart(item.id);
+                    }}
                   >
                     Remove
                   </button>
