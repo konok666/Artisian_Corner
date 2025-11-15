@@ -118,6 +118,7 @@ export const StoreProvider = ({ children }) => {
         removeFromWishlist,
       }}
     >
+      
       {children}
     </StoreContext.Provider>
   );
