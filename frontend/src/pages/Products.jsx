@@ -8,8 +8,13 @@ import "react-toastify/dist/ReactToastify.css";
 import "../styles/Products.css";
 
 function Products() {
-  const { addToCart, wishlist, addToWishlist, removeFromWishlist } =
-    useContext(StoreContext);
+  const {
+    addToCart,
+    wishlist,
+    addToWishlist,
+    removeFromWishlist,
+    vendorProducts,
+  } = useContext(StoreContext);
 
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -21,11 +26,11 @@ function Products() {
   const [viewMode, setViewMode] = useState("grid");
   const [priceRange, setPriceRange] = useState(1000);
 
-  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4;
 
-  const products = [
+  // Default Handmade Products
+  const defaultProducts = [
     {
       id: 1,
       name: "Handcrafted Clay Vase",
@@ -60,7 +65,10 @@ function Products() {
     },
   ];
 
-  // ⭐ Calculate ratings
+  // ⭐ MERGE vendor products with default products
+  const products = [...defaultProducts, ...vendorProducts];
+
+  // CALCULATE RATINGS
   const calculateRatings = () => {
     const storedReviews = JSON.parse(localStorage.getItem("reviews")) || {};
     const avgRatings = {};
@@ -85,7 +93,7 @@ function Products() {
     const handleUpdate = () => calculateRatings();
     window.addEventListener("reviewsUpdated", handleUpdate);
     return () => window.removeEventListener("reviewsUpdated", handleUpdate);
-  }, []);
+  }, [vendorProducts]);
 
   // FILTER + SORT
   const filteredProducts = products
@@ -105,7 +113,7 @@ function Products() {
       return 0;
     });
 
-  // PAGINATION
+  // Pagination
   const lastIndex = currentPage * itemsPerPage;
   const firstIndex = lastIndex - itemsPerPage;
   const currentProducts = filteredProducts.slice(firstIndex, lastIndex);
@@ -125,7 +133,7 @@ function Products() {
     toast.success(`${item.name} added to your cart!`);
   };
 
-  // WISHLIST TOGGLE (GLOBAL)
+  // WISHLIST TOGGLE
   const handleWishlistToggle = (item) => {
     if (wishlist.some((w) => w.id === item.id)) {
       removeFromWishlist(item.id);
@@ -136,10 +144,12 @@ function Products() {
 
   return (
     <div className="products-page">
+      <ToastContainer />
+
       <h2>Our Handmade Collection</h2>
       <p>Explore unique creations made with love and skill.</p>
 
-      {/* Filters */}
+      {/* FILTERS */}
       <div className="filter-bar">
         <input
           type="text"
@@ -171,7 +181,6 @@ function Products() {
           <option value="rating-high-low">Rating: High → Low</option>
         </select>
 
-        {/* Price Range */}
         <div className="price-range">
           <label>Max Price: ₹{priceRange}</label>
           <input
@@ -183,7 +192,6 @@ function Products() {
           />
         </div>
 
-        {/* View Buttons */}
         <div className="view-buttons">
           <FaTh
             className={viewMode === "grid" ? "active" : ""}
@@ -200,7 +208,6 @@ function Products() {
       <div className={`products-grid ${viewMode}`}>
         {currentProducts.map((item) => (
           <div className="product-card" key={item.id}>
-            {/* ❤️ Wishlist Icon */}
             <FaHeart
               className={`wishlist-icon ${
                 wishlist.some((w) => w.id === item.id) ? "active" : ""
@@ -218,7 +225,7 @@ function Products() {
             <p>{item.description}</p>
             <p className="price">₹{item.price}</p>
 
-            {/* Rating Stars */}
+            {/* RATING */}
             {ratings[item.id]?.average ? (
               <div className="rating-display">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -244,7 +251,7 @@ function Products() {
         ))}
       </div>
 
-      {/* Pagination */}
+      {/* PAGINATION */}
       <div className="pagination">
         {Array.from({ length: totalPages }).map((_, i) => (
           <button
@@ -256,8 +263,6 @@ function Products() {
           </button>
         ))}
       </div>
-
-      <ToastContainer />
     </div>
   );
 }

@@ -1,3 +1,76 @@
+/* ==== BUTTONS SAME SIZE ==== */
+.review-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.review-actions button {
+  width: 110px;
+  padding: 8px 18px !important;
+  font-size: 0.9rem !important;
+  border-radius: 6px !important;
+  text-align: center;
+}
+
+/* ===== Edit Form Buttons Matching Style ===== */
+.save-btn,
+.cancel-btn {
+  width: 110px;
+  padding: 8px 18px !important;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.save-btn {
+  background-color: #4caf50;
+  color: white;
+}
+.save-btn:hover {
+  background-color: #43a047;
+}
+
+.cancel-btn {
+  background-color: #e53935;
+  color: white;
+}
+.cancel-btn:hover {
+  background-color: #c62828;
+}
+
+/* ===== Edit Form (HORIZONTAL TOP — BUTTONS BELOW) ===== */
+.edit-form {
+  display: flex;
+  flex-direction: column;   /* Important: Put textarea + buttons vertically */
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.edit-form textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 70px;
+  font-family: inherit;
+}
+
+.edit-form .rating-stars {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* ===== NEW: BUTTONS BELOW TEXTAREA ===== */
+.edit-form-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}
+
 /* ===== Review Section Container ===== */
 .review-section {
   padding: 25px;
@@ -14,7 +87,7 @@
   font-weight: 600;
 }
 
-/* ===== Average Rating Display (if added later) ===== */
+/* ===== Average Rating Display ===== */
 .average-rating {
   font-weight: bold;
   margin-bottom: 20px;
@@ -132,7 +205,7 @@
   margin-top: 5px;
 }
 
-/* ===== Review Actions (Edit/Delete) ===== */
+/* ===== Action Buttons (Edit/Delete) ===== */
 .review-actions {
   margin-top: 10px;
   display: flex;
@@ -140,14 +213,13 @@
 }
 
 .edit-btn,
-.delete-btn,
-.save-btn,
-.cancel-btn {
-  padding: 6px 14px;
+.delete-btn {
+  width: 110px;
+  padding: 8px 18px !important;
   border-radius: 6px;
   border: none;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.9rem !important;
   font-weight: 500;
   transition: all 0.2s ease;
 }
@@ -156,7 +228,6 @@
   background-color: #1976d2;
   color: white;
 }
-
 .edit-btn:hover {
   background-color: #0d63b5;
 }
@@ -165,52 +236,11 @@
   background-color: #e53935;
   color: white;
 }
-
 .delete-btn:hover {
   background-color: #c62828;
 }
 
-.save-btn {
-  background-color: #4caf50;
-  color: white;
-}
-
-.save-btn:hover {
-  background-color: #43a047;
-}
-
-.cancel-btn {
-  background-color: #9e9e9e;
-  color: white;
-}
-
-.cancel-btn:hover {
-  background-color: #757575;
-}
-
-/* ===== Edit Form (when editing a review) ===== */
-.edit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.edit-form textarea {
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 0.9rem;
-  resize: vertical;
-  min-height: 70px;
-  font-family: inherit;
-}
-
-.edit-form .rating-stars {
-  justify-content: flex-start;
-}
-
-/* ===== No Reviews Text ===== */
+/* ===== No Reviews ===== */
 .no-reviews {
   text-align: center;
   color: #777;
@@ -218,7 +248,7 @@
   margin-top: 15px;
 }
 
-/* ===== Responsive Design ===== */
+/* ===== Responsive ===== */
 @media (max-width: 768px) {
   .review-card {
     padding: 12px;
@@ -237,15 +267,17 @@
     padding: 6px 12px;
   }
 
-  .rating-stars {
-    justify-content: center;
-  }
-
   .review-form {
     align-items: center;
   }
 
-  .review-form textarea {
+  .edit-form-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .save-btn,
+  .cancel-btn {
     width: 100%;
   }
 }

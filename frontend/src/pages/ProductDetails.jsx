@@ -18,39 +18,35 @@ function ProductDetails() {
   const [totalReviews, setTotalReviews] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
-  // static products
+  // FIXED → Only absolute public paths
   const products = [
     {
       id: 1,
       name: "Handcrafted Clay Vase",
       price: 450,
       description: "Beautifully handcrafted clay vase.",
-      image:
-        "https://images.unsplash.com/photo-1616628188502-1846a4412b9b?auto=format&fit=crop&w=400&q=80",
+      image: "/hero-img.jpg",
     },
     {
       id: 2,
       name: "Wooden Jewelry Box",
       price: 799,
       description: "Elegant wooden jewelry box.",
-      image:
-        "https://images.unsplash.com/photo-1602519868073-5f7e4b835b08?auto=format&fit=crop&w=400&q=80",
+      image: "/feature1.jpg",
     },
     {
       id: 3,
       name: "Handwoven Basket",
       price: 320,
       description: "Eco-friendly handwoven basket.",
-      image:
-        "https://images.unsplash.com/photo-1553531888-a96b53a31c73?auto=format&fit=crop&w=400&q=80",
+      image: "/feature2.jpg",
     },
     {
       id: 4,
       name: "Embroidered Cushion Cover",
       price: 260,
       description: "Colorful embroidered cushion cover.",
-      image:
-        "https://images.unsplash.com/photo-1600185365483-26d7a2ea23d8?auto=format&fit=crop&w=400&q=80",
+      image: "/feature3.jpg",
     },
   ];
 
@@ -121,7 +117,6 @@ function ProductDetails() {
 
   const cancelBuyNow = () => setShowModal(false);
 
-  // wishlist toggle with toast + small CSS animation (class 'pop' handled in CSS)
   const toggleWishlist = () => {
     const exists = wishlist.some((i) => i.id === product.id);
 
@@ -142,7 +137,6 @@ function ProductDetails() {
             ← Back
           </button>
 
-          {/* Heart icon (same style/behaviour as products list) */}
           <button
             className={`wishlist-heart-btn ${
               wishlist.some((i) => i.id === product.id) ? "active pop" : "pop"
@@ -156,6 +150,7 @@ function ProductDetails() {
             <FaHeart />
           </button>
 
+          {/* FIXED IMG PATH */}
           <img src={product.image} alt={product.name} />
 
           <div className="product-info">

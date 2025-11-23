@@ -1,38 +1,41 @@
 .edit-profile-container {
-  max-width: 500px;
-  margin: 40px auto;
+  max-width: 520px;
+  margin: 36px auto;
   padding: 20px;
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
   font-family: "Poppins", sans-serif;
   position: relative;
 }
 
 .back-btn {
   position: absolute;
-  top: 20px;
-  left: 20px;
+  top: 16px;
+  left: 16px;
   background: transparent;
   border: none;
-  color: #007bff;
+  color: #2563eb;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .edit-profile-card h2 {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .profile-preview {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .profile-preview img {
-  width: 100px;
-  height: 100px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #eee;
@@ -41,11 +44,12 @@
 .upload-btn {
   display: inline-block;
   margin-top: 10px;
-  background: #007bff;
+  background: #2563eb;
   color: #fff;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
   cursor: pointer;
+  font-size: 14px;
 }
 
 .upload-btn input {
@@ -54,48 +58,62 @@
 
 .edit-profile-form label {
   display: block;
-  margin-top: 10px;
+  margin-top: 12px;
   font-weight: 500;
+  color: #222;
 }
 
 .edit-profile-form input {
   width: 100%;
   padding: 10px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  margin-top: 5px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-top: 8px;
   font-size: 14px;
+  transition: 0.15s;
 }
 
 .edit-profile-form input:focus {
-  border-color: #007bff;
+  border-color: #2563eb;
   outline: none;
 }
 
-/* Red border for invalid fields */
 input.error {
-  border-color: red;
+  border-color: #e53935;
 }
 
-/* Error text under input */
 .error-text {
-  color: red;
+  color: #e53935;
   font-size: 13px;
-  margin: 4px 0 0 2px;
+  margin-top: 6px;
 }
 
 .save-btn {
   margin-top: 20px;
   width: 100%;
-  padding: 10px;
-  background: #007bff;
+  padding: 12px;
+  background: #2563eb;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .save-btn:hover {
-  background: #0056b3;
+  background: #1e4fc2;
+}
+
+/* small screens */
+@media (max-width: 600px) {
+  .edit-profile-container {
+    margin: 16px;
+    padding: 14px;
+  }
+
+  .profile-preview img {
+    width: 92px;
+    height: 92px;
+  }
 }

@@ -229,34 +229,52 @@ function Review({ productId }) {
               </div>
 
               {editId === r.id ? (
-                <form className="edit-form" onSubmit={handleEditSubmit}>
-                  <div className="rating-stars">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <FaStar
-                        key={star}
-                        size={18}
-                        className={`star ${star <= editRating ? "selected" : ""}`}
-                        onClick={() => setEditRating(star)}
-                        style={{ cursor: "pointer" }}
-                      />
-                    ))}
-                  </div>
-                  <textarea value={editText} onChange={(e) => setEditText(e.target.value)} />
-                  <button type="submit" className="save-btn">Save</button>
-                  <button type="button" className="cancel-btn" onClick={() => setEditId(null)}>Cancel</button>
-                </form>
-              ) : (
-                <>
-                  <p className="review-text">{r.text}</p>
-                  <p className="review-date">{r.date}</p>
-                  {user && user.email === r.email && (
-                    <div className="review-actions">
-                      <button className="edit-btn" onClick={() => startEdit(r)}>Edit</button>
-                      <button className="delete-btn" onClick={() => handleDelete(r.id)}>Delete</button>
-                    </div>
-                  )}
-                </>
-              )}
+  <form className="edit-form" onSubmit={handleEditSubmit}>
+    {/* Rating Stars */}
+    <div className="rating-stars">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <FaStar
+          key={star}
+          size={18}
+          className={`star ${star <= editRating ? "selected" : ""}`}
+          onClick={() => setEditRating(star)}
+          style={{ cursor: "pointer" }}
+        />
+      ))}
+    </div>
+
+    {/* TEXTAREA */}
+    <textarea
+      value={editText}
+      onChange={(e) => setEditText(e.target.value)}
+    />
+
+    {/* BUTTONS BELOW */}
+    <div className="edit-form-buttons">
+      <button type="submit" className="save-btn">Save</button>
+      <button
+        type="button"
+        className="cancel-btn"
+        onClick={() => setEditId(null)}
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+) : (
+  <>
+    <p className="review-text">{r.text}</p>
+    <p className="review-date">{r.date}</p>
+
+    {user && user.email === r.email && (
+      <div className="review-actions">
+        <button className="edit-btn" onClick={() => startEdit(r)}>Edit</button>
+        <button className="delete-btn" onClick={() => handleDelete(r.id)}>Delete</button>
+      </div>
+    )}
+  </>
+)}
+
             </div>
           ))
         ) : (

@@ -35,7 +35,7 @@ const Home = () => {
         <div className="product-list">
           <div className="product-card">
             <img
-              src="https://images.unsplash.com/photo-1587574293340-e0011c1a3ab3?auto=format&fit=crop&w=500&q=80"
+              src="feature1.jpg"
               alt="Handmade Jewelry"
             />
             <h3>Handmade Jewelry</h3>

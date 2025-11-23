@@ -1,27 +1,45 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { useStore } from "../context/StoreContext";
 
-/**
- * ProtectedRoute
- * @param {boolean} isLoggedIn - Whether the user is logged in
- * @param {string} role - Current user's role ("vendor" or "user")
- * @param {string} requiredRole - Role required to access this route
- * @param {ReactNode} children - The component to render if authorized
- */
-const ProtectedRoute = ({ isLoggedIn, role, requiredRole, children }) => {
+const ProtectedRoute = ({ children, role }) => {
+  const { user, vendor } = useStore();
   const location = useLocation();
 
-  // 1️⃣ If user is not logged in → redirect to /login
-  if (!isLoggedIn) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+  // 1️⃣ If route requires vendor and vendor is not logged in
+  if (role === "vendor" && !vendor) {
+    return (
+      <Navigate
+        to="/vendor-login"
+        replace
+        state={{ from: location.pathname }}
+      />
+    );
   }
 
-  // 2️⃣ If logged in but has the wrong role → redirect to home
-  if (requiredRole && role !== requiredRole) {
-    return <Navigate to="/" replace />;
+  // 2️⃣ If route requires customer and user is not logged in
+  if (role === "user" && !user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname }}
+      />
+    );
   }
 
-  // 3️⃣ Otherwise, show the protected content
+  // 3️⃣ If route is open to both but nobody logged in
+  if (!user && !vendor) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname }}
+      />
+    );
+  }
+
+  // 4️⃣ All good → render page
   return children;
 };
 

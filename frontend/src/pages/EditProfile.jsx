@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import "../styles/EditProfile.css";
 
 function EditProfile() {
-  const { user, setUser } = useAuth();
+  const { user, updateUserProfile } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -21,111 +21,118 @@ function EditProfile() {
   const [errors, setErrors] = useState({});
   const [zipLoading, setZipLoading] = useState(false);
 
+  // Load stored user on mount / when user changes
   useEffect(() => {
     if (user) {
+      // Prefer current context user (instant), fallback to users[] for older data
       const users = JSON.parse(localStorage.getItem("users")) || [];
-      const stored = users.find(u => u.email === user.email);
-      if (stored) {
-        setFormData({
-          name: stored.name,
-          email: stored.email,
-          phone: stored.phone || "",
-          address: stored.address || "",
-          zip: stored.zip || "",
-          city: stored.city || "",
-          state: stored.state || "",
-          profileImage: stored.profileImage ||
-            `https://api.dicebear.com/7.x/avataaars/svg?seed=${stored.name}`
-        });
-      }
+      const stored = users.find((u) => u.email === user.email) || user;
+
+      setFormData({
+        name: stored.name || "",
+        email: stored.email || "",
+        phone: stored.phone || "",
+        address: stored.address || "",
+        zip: stored.zip || "",
+        city: stored.city || "",
+        state: stored.state || "",
+        profileImage:
+          stored.profileImage ||
+          `https://api.dicebear.com/7.x/avataaars/svg?seed=${stored.name || stored.email}`,
+      });
     }
   }, [user]);
 
+  // Input change handler (only digits for phone/zip)
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     if (name === "phone" || name === "zip") {
       if (!/^\d*$/.test(value)) return;
     }
-    setFormData(prev => ({ ...prev, [name]: value }));
-    setErrors(prev => ({ ...prev, [name]: "" }));
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+
     if (name === "zip" && value.length === 6) {
       fetchCityState(value);
     }
   };
 
+  // ZIP -> city/state fetch
   const fetchCityState = async (zip) => {
     setZipLoading(true);
     try {
       const resp = await fetch(`https://api.postalpincode.in/pincode/${zip}`);
       const data = await resp.json();
-      if (data[0].Status === "Success") {
-        const postOffice = data[0].PostOffice[0];
-        setFormData(prev => ({
+
+      if (data[0].Status === "Success" && data[0].PostOffice && data[0].PostOffice.length) {
+        const office = data[0].PostOffice[0];
+        setFormData((prev) => ({
           ...prev,
-          city: postOffice.District,
-          state: postOffice.State
+          city: office.District || prev.city,
+          state: office.State || prev.state,
         }));
-        setErrors(prev => ({
-          ...prev,
-          zip: ""
-        }));
+        setErrors((prev) => ({ ...prev, zip: "" }));
       } else {
-        setErrors(prev => ({
-          ...prev,
-          zip: "Invalid PIN code."
-        }));
-        setFormData(prev => ({
-          ...prev,
-          city: "",
-          state: ""
-        }));
+        setErrors((prev) => ({ ...prev, zip: "Invalid ZIP Code" }));
+        setFormData((prev) => ({ ...prev, city: "", state: "" }));
       }
     } catch (err) {
-      setErrors(prev => ({ ...prev, zip: "Error fetching location." }));
+      setErrors((prev) => ({ ...prev, zip: "Error fetching location" }));
     }
     setZipLoading(false);
   };
 
+  // Image -> base64 (FileReader). We DO NOT use URL.createObjectURL.
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Optional: small client-side file size check
+    const maxMB = 4;
+    if (file.size > maxMB * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, profileImage: `Max ${maxMB}MB allowed` }));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData((prev) => ({
+        ...prev,
+        profileImage: reader.result, // base64 string
+      }));
+      setErrors((prev) => ({ ...prev, profileImage: "" }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Simple client-side validation
   const validateForm = () => {
     let errs = {};
-    if (!formData.name.trim()) errs.name = "Full name is required.";
-    if (!formData.address.trim()) errs.address = "Address is required.";
-    if (!/^\d{10}$/.test(formData.phone)) {
-      errs.phone = "Enter a valid 10-digit mobile number.";
-    }
-    if (!/^\d{6}$/.test(formData.zip)) {
-      errs.zip = "Enter a valid 6-digit ZIP code.";
-    }
-    if (!formData.city || !formData.state) {
-      errs.zip = errs.zip || "ZIP code not recognized.";
-    }
+
+    if (!formData.name.trim()) errs.name = "Name required";
+    if (!formData.address.trim()) errs.address = "Address required";
+
+    if (!/^\d{10}$/.test(formData.phone)) errs.phone = "Phone must be 10 digits";
+
+    if (!/^\d{6}$/.test(formData.zip)) errs.zip = "ZIP must be 6 digits";
+
+    if (!formData.city || !formData.state) errs.zip = errs.zip || "ZIP lookup failed";
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData(prev => ({ ...prev, profileImage: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
+  // Save -> calls updateUserProfile (which merges + persists)
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    const users = JSON.parse(localStorage.getItem("users")) || [];
-    const updated = users.map(u =>
-      u.email === user.email ? { ...u, ...formData } : u
-    );
-    localStorage.setItem("users", JSON.stringify(updated));
-    setUser({ ...user, ...formData });
+    // Use updateUserProfile provided by AuthContext
+    updateUserProfile({ ...formData });
 
-    alert("Profile updated successfully!");
+    // Navigate back to profile (context update will update UI instantly)
     navigate("/profile");
   };
 
@@ -140,21 +147,25 @@ function EditProfile() {
 
   return (
     <div className="edit-profile-container">
-      <button className="back-btn" onClick={() => navigate("/profile")}>← Back</button>
+      <button className="back-btn" onClick={() => navigate("/profile")}>
+        ← Back
+      </button>
 
       <div className="edit-profile-card">
         <h2>Edit Profile</h2>
 
         <div className="profile-preview">
-          <img src={formData.profileImage} alt="Profile Preview"/>
+          <img src={formData.profileImage} alt="Preview" />
+
           <label className="upload-btn">
             Change Photo
             <input type="file" accept="image/*" onChange={handleImageChange} />
           </label>
+          {errors.profileImage && <p className="error-text">{errors.profileImage}</p>}
         </div>
 
         <form className="edit-profile-form" onSubmit={handleSubmit}>
-          <label>Full Name</label>
+          <label>Name</label>
           <input
             type="text"
             name="name"
@@ -165,20 +176,20 @@ function EditProfile() {
           {errors.name && <p className="error-text">{errors.name}</p>}
 
           <label>Email</label>
-          <input type="email" name="email" value={formData.email} readOnly />
-          
-          <label>Mobile Number</label>
+          <input type="email" value={formData.email} readOnly />
+
+          <label>Phone</label>
           <input
             type="text"
             name="phone"
+            maxLength="10"
             value={formData.phone}
             onChange={handleChange}
-            maxLength="10"
             className={errors.phone ? "error" : ""}
             placeholder="Enter your 10-digit mobile number"
           />
           {errors.phone && <p className="error-text">{errors.phone}</p>}
-          
+
           <label>Address</label>
           <input
             type="text"
@@ -203,22 +214,14 @@ function EditProfile() {
           {errors.zip && <p className="error-text">{errors.zip}</p>}
 
           <label>City</label>
-          <input
-            type="text"
-            name="city"
-            value={formData.city}
-            readOnly
-          />
+          <input type="text" value={formData.city} readOnly />
 
           <label>State</label>
-          <input
-            type="text"
-            name="state"
-            value={formData.state}
-            readOnly
-          />
+          <input type="text" value={formData.state} readOnly />
 
-          <button type="submit" className="save-btn">Save Changes</button>
+          <button type="submit" className="save-btn">
+            Save Changes
+          </button>
         </form>
       </div>
     </div>

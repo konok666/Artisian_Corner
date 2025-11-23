@@ -24,7 +24,6 @@ export const StoreProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  // Add item to cart
   const addToCart = (product) => {
     setCartItems((prev) => {
       const exists = prev.find((p) => p.id === product.id);
@@ -56,16 +55,21 @@ export const StoreProvider = ({ children }) => {
   };
 
   const clearCart = () => setCartItems([]);
+
   const removeSingleItem = (id) =>
     setCartItems((prev) => prev.filter((p) => p.id !== id));
 
   const getTotalPrice = () =>
     cartItems
-      .reduce(
-        (acc, item) => acc + item.price * (item.quantity || 1),
-        0
-      )
+      .reduce((acc, item) => acc + item.price * (item.quantity || 1), 0)
       .toFixed(2);
+
+  /* ------------------------------------
+     ✨ NEW FUNCTION — DIRECT ADD (Used for Cancel Order)
+  ------------------------------------ */
+  const addToCartDirect = (item) => {
+    setCartItems((prev) => [...prev, item]);
+  };
 
   /* ------------------------------------
      WISHLIST (Global + Persistent)
@@ -87,7 +91,6 @@ export const StoreProvider = ({ children }) => {
     }
   }, [wishlist]);
 
-  // Add to wishlist
   const addToWishlist = (product) => {
     setWishlist((prev) => {
       if (prev.some((p) => p.id === product.id)) return prev;
@@ -95,11 +98,64 @@ export const StoreProvider = ({ children }) => {
     });
   };
 
-  // Remove from wishlist
-  const removeFromWishlist = (id) => {
+  const removeFromWishlist = (id) =>
     setWishlist((prev) => prev.filter((p) => p.id !== id));
+
+  /* ------------------------------------
+     VENDOR PRODUCTS (Dashboard)
+  ------------------------------------ */
+  const [products, setProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("Products");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("Products", JSON.stringify(products));
+    } catch (err) {
+      console.error("Failed to save products:", err);
+    }
+  }, [products]);
+
+  const addProduct = (product) => {
+    setProducts((prev) => [...prev, product]);
   };
 
+  const updateProduct = (id, updatedData) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? updatedData : p))
+    );
+  };
+
+  const removeProduct = (id) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  /* ------------------------------------
+     EXTRA vendorProducts (as you added)
+  ------------------------------------ */
+  const [vendorProducts, setVendorProducts] = useState([]);
+
+  const addVendorProduct = (product) => {
+    setVendorProducts((prev) => [...prev, product]);
+    localStorage.setItem(
+      "Products",
+      JSON.stringify([...vendorProducts, product])
+    );
+  };
+
+  useEffect(() => {
+    const savedVendor = JSON.parse(localStorage.getItem("Products")) || [];
+    setVendorProducts(savedVendor);
+  }, []);
+
+  /* ------------------------------------
+     EXPORT CONTEXT
+  ------------------------------------ */
   return (
     <StoreContext.Provider
       value={{
@@ -111,14 +167,24 @@ export const StoreProvider = ({ children }) => {
         clearCart,
         removeSingleItem,
         getTotalPrice,
+        addToCartDirect, // ⭐ IMPORTANT for Cancel Order
 
         // WISHLIST
         wishlist,
         addToWishlist,
         removeFromWishlist,
+
+        // PRODUCTS (Vendor Dashboard)
+        products,
+        addProduct,
+        updateProduct,
+        removeProduct,
+
+        // EXTRA vendorProducts
+        vendorProducts,
+        addVendorProduct,
       }}
     >
-      
       {children}
     </StoreContext.Provider>
   );

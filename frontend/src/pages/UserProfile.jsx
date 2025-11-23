@@ -6,6 +6,7 @@ import "../styles/UserProfile.css";
 function UserProfile() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [profileData, setProfileData] = useState({
     name: "",
     email: "",
@@ -19,26 +20,42 @@ function UserProfile() {
   });
 
   useEffect(() => {
-    if (user) {
-      const users = JSON.parse(localStorage.getItem("users")) || [];
-      const storedUser = users.find((u) => u.email === user.email);
-
-      if (storedUser) {
-        setProfileData({
-          name: storedUser.name,
-          email: storedUser.email,
-          role: storedUser.role,
-          profileImage:
-            storedUser.profileImage ||
-            `https://api.dicebear.com/7.x/avataaars/svg?seed=${storedUser.name}`,
-          phone: storedUser.phone || "Not provided",
-          address: storedUser.address || "Not provided",
-          zip: storedUser.zip || "Not provided",
-          city: storedUser.city || "Not provided",
-          state: storedUser.state || "Not provided",
-        });
-      }
+    if (!user) {
+      setProfileData((p) => ({
+        ...p,
+        name: "",
+        email: "",
+        role: "",
+        profileImage: "",
+        phone: "",
+        address: "",
+        zip: "",
+        city: "",
+        state: "",
+      }));
+      return;
     }
+
+    // Primary source: context user (instant)
+    const ctxUser = user;
+
+    // Fallback: users[] array (older saved data)
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    const storedUser = users.find((u) => u.email === ctxUser.email) || ctxUser;
+
+    setProfileData({
+      name: storedUser.name || "",
+      email: storedUser.email || "",
+      role: storedUser.role || "user",
+      profileImage:
+        storedUser.profileImage ||
+        `https://api.dicebear.com/7.x/avataaars/svg?seed=${storedUser.name || storedUser.email}`,
+      phone: storedUser.phone || "",
+      address: storedUser.address || "",
+      zip: storedUser.zip || "",
+      city: storedUser.city || "",
+      state: storedUser.state || "",
+    });
   }, [user]);
 
   if (!user) {
@@ -58,45 +75,39 @@ function UserProfile() {
     <div className="profile-wrapper">
       <div className="profile-container">
         <div className="profile-card">
-          {/* Back Button inside profile card */}
           <button className="back-btn" onClick={() => navigate("/")}>
             ← Back
           </button>
 
-          {/* Avatar */}
           <div className="profile-avatar">
             <img src={profileData.profileImage} alt="Profile" />
           </div>
 
-          {/* Name & Email */}
           <h2>{profileData.name}</h2>
           <p className="profile-email">{profileData.email}</p>
 
-          {/* Role Badge */}
           <span className={`role-badge ${profileData.role}`}>
             {profileData.role === "vendor" ? "Vendor" : "User"}
           </span>
 
-          {/* Profile Information */}
           <div className="profile-info">
             <p>
-              <strong>Mobile:</strong> {profileData.phone}
+              <strong>Mobile:</strong> {profileData.phone || "Not provided"}
             </p>
             <p>
-              <strong>Address:</strong> {profileData.address}
+              <strong>Address:</strong> {profileData.address || "Not provided"}
             </p>
             <p>
-              <strong>ZIP / Area Code:</strong> {profileData.zip}
+              <strong>ZIP / Area Code:</strong> {profileData.zip || "Not provided"}
             </p>
             <p>
-              <strong>City:</strong> {profileData.city}
+              <strong>City:</strong> {profileData.city || "Not provided"}
             </p>
             <p>
-              <strong>State:</strong> {profileData.state}
+              <strong>State:</strong> {profileData.state || "Not provided"}
             </p>
           </div>
 
-          {/* Edit Button */}
           <div className="profile-actions">
             <button className="edit-btn" onClick={handleEdit}>
               Edit Profile

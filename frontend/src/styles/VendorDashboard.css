@@ -1,105 +1,347 @@
-.vendor-dashboard {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px;
-  font-family: 'Poppins', sans-serif;
+/* -----------------------------------
+   GLOBAL LAYOUT
+------------------------------------ */
+.vendor-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6fa;
+  font-family: "Poppins", sans-serif;
+  overflow-x: hidden;
 }
 
-.vendor-section {
-  margin-bottom: 40px;
+/* -----------------------------------
+   SIDEBAR
+------------------------------------ */
+.vendor-sidebar {
+  width: 250px;
+  background: #1f2937;
+  color: #fff;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: calc(100vh - 70px);
+  top: 70px;
+  left: 0;
+  z-index: 50;
+}
+
+.vendor-profile-sidebar {
+  text-align: center;
+  margin-bottom: 25px;
+  padding: 10px 20px;
+}
+
+.sidebar-welcome {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.sidebar-email {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.vendor-sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+}
+
+.vendor-sidebar ul li {
+  padding: 14px 22px;
+  cursor: pointer;
+  transition: 0.25s ease;
+  font-size: 15px;
+  border-left: 4px solid transparent;
+}
+
+.vendor-sidebar ul li:hover {
+  background: #374151;
+}
+
+.vendor-sidebar ul li.active {
+  background: #4f46e5;
+  border-left: 4px solid #c7d2fe;
+}
+
+.vendor-sidebar ul li.logout {
+  margin-top: auto;
+  background: #dc2626;
+}
+
+.vendor-sidebar ul li.logout:hover {
+  background: #b91c1c;
+}
+
+/* -----------------------------------
+   MAIN CONTENT
+------------------------------------ */
+.vendor-main {
+  margin-left: 250px;
+  margin-top: 70px;
+  padding: 35px;
+  width: calc(100% - 250px);
+}
+
+.vendor-main.expanded {
+  margin-left: 0;
+}
+
+/* -----------------------------------
+   DASHBOARD STATS
+------------------------------------ */
+.stats-cards {
+  display: flex;
+  gap: 25px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.stats-card {
+  background: white;
+  padding: 25px;
+  flex: 1;
+  min-width: 220px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+  text-align: center;
+  animation: fadeSlide 0.6s ease;
+}
+
+.stats-card h4 {
+  font-size: 17px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.stats-card p {
+  font-size: 28px;
+  color: #4f46e5;
+  font-weight: 700;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* -----------------------------------
+   PRODUCT FORM CARD
+------------------------------------ */
+.add-product-card,
+.products-list-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  animation: fadeSlide 0.5s ease;
 }
 
 .vendor-form input {
-  display: block;
   width: 100%;
-  margin-bottom: 10px;
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 15px;
+  transition: 0.25s;
+}
+
+.vendor-form input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px #a5b4fc88;
 }
 
 .vendor-form button {
-  padding: 10px 20px;
-  background-color: #4caf50;
+  width: 100%;
+  padding: 12px;
+  background: #4f46e5;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
+  font-size: 16px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: 0.25s ease;
 }
 
 .vendor-form button:hover {
-  background-color: #388e3c;
+  background: #4338ca;
+  transform: translateY(-2px);
 }
 
+/* Inline Edit Buttons */
+.cancel-edit-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.cancel-edit-btn:hover {
+  background: #b91c1c;
+  transform: translateY(-2px);
+}
+
+/* -----------------------------------
+   PRODUCT GRID
+------------------------------------ */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 22px;
 }
 
 .product-card {
-  background: #fff;
-  border-radius: 10px;
-  padding: 15px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  text-align: center;
+  background: white;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
 }
 
 .product-card img {
-  max-width: 100%;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 6px;
-  margin-bottom: 10px;
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.product-card h4 {
+  margin: 10px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .product-actions {
   display: flex;
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
-.edit-btn {
-  padding: 6px 12px;
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.edit-btn:hover {
-  background-color: #1976d2;
-}
-
+.edit-btn,
 .remove-btn {
-  padding: 6px 12px;
-  background-color: #f44336;
-  color: white;
   border: none;
-  border-radius: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: white;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  font-size: 14px;
 }
 
-.remove-btn:hover {
-  background-color: #d32f2f;
-}
+.edit-btn { background: #2563eb; }
+.remove-btn { background: #dc2626; }
 
+/* -----------------------------------
+   ORDERS TABLE
+------------------------------------ */
 .orders-table {
   width: 100%;
   border-collapse: collapse;
-}
-
-.orders-table th,
-.orders-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: center;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 15px;
 }
 
 .orders-table th {
-  background-color: #f4f4f4;
+  background: #4f46e5;
+  color: white;
+  padding: 14px;
+}
+
+.orders-table td {
+  padding: 14px;
+  text-align: center;
+  border-bottom: 1px solid #e4e4e4;
+}
+
+/* -----------------------------------
+   PROFILE SECTION
+------------------------------------ */
+.profile-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+  width: 480px;
+  margin: auto;
+  animation: fadeSlide 0.6s ease;
+  text-align: center;
+}
+
+.profile-avatar img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.role-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #4f46e5;
+  color: white;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.profile-info {
+  margin-top: 15px;
+  text-align: left;
+}
+
+.profile-actions {
+  margin-top: 20px;
+}
+
+.profile-actions button {
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+}
+
+/* -----------------------------------
+   RESPONSIVE DESIGN
+------------------------------------ */
+@media (max-width: 1024px) {
+  .stats-cards { flex-direction: column; }
+}
+
+@media (max-width: 768px) {
+  .vendor-sidebar {
+    position: fixed;
+    transform: translateX(-100%);
+  }
+
+  .vendor-main {
+    margin-left: 0 !important;
+    padding: 20px;
+  }
+
+  .mobile-menu-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #4f46e5;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 10px;
+    z-index: 100;
+    cursor: pointer;
+  }
 }

@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import "../styles/Login.css";
 
 function Login() {
-  const { login } = useAuth();
+  const { login, vendorLogin } = useAuth(); // ❤️ FIX: Added vendorLogin
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -29,15 +29,19 @@ function Login() {
 
     alert("✅ Login successful!");
 
-    // FIXED ROLE CHECK
+    // Get full user object
     const users = JSON.parse(localStorage.getItem("users")) || [];
     const foundUser = users.find((u) => u.email === email);
 
+    // ❤️ FIXED: If vendor logs in → store vendor data properly
     if (foundUser && foundUser.role.toLowerCase() === "vendor") {
+      vendorLogin(foundUser); // ❤️ This is the main fix!
       navigate("/vendor-dashboard");
-    } else {
-      navigate("/");
+      return;
     }
+
+    // Normal user redirect
+    navigate("/");
   };
 
   return (
