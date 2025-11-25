@@ -10,16 +10,20 @@ import "../styles/ProductDetails.css";
 
 function ProductDetails() {
   const { id } = useParams();
-  const { addToCart, wishlist, addToWishlist, removeFromWishlist } =
+
+  // ⭐ ADDED vendorProducts here
+  const { addToCart, wishlist, addToWishlist, removeFromWishlist, vendorProducts } =
     useContext(StoreContext);
+
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [averageRating, setAverageRating] = useState(null);
   const [totalReviews, setTotalReviews] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
-  // FIXED → Only absolute public paths
-  const products = [
+  // ⭐ MOVED your products into defaultProducts
+  const defaultProducts = [
     {
       id: 1,
       name: "Handcrafted Clay Vase",
@@ -50,7 +54,12 @@ function ProductDetails() {
     },
   ];
 
-  const product = products.find((p) => p.id === parseInt(id));
+  // ⭐ MERGED vendor products + default products
+  const allProducts = [...defaultProducts, ...vendorProducts];
+
+  // ⭐ FIXED PRODUCT SEARCH
+  const product = allProducts.find((p) => p.id === parseInt(id));
+
   if (!product) return <p>Product not found!</p>;
 
   const calculateAverageRating = () => {
@@ -150,7 +159,6 @@ function ProductDetails() {
             <FaHeart />
           </button>
 
-          {/* FIXED IMG PATH */}
           <img src={product.image} alt={product.name} />
 
           <div className="product-info">
